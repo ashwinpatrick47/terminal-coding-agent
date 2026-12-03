@@ -67,6 +67,7 @@ The model never touches files directly. It can only *ask* for one of the tools, 
 - **Small model.** On my 10-task test, the 3B model got 8 right, compared with about half for the 1.5B model I started with (which looped, misread files, and wrote files nobody asked for). It still makes mistakes, and it states made-up "facts" confidently on general-knowledge questions, so don't trust those answers.
 - **Never trust what the model says it did.** With the 1.5B model, `rm` was blocked but the model still replied "The file has been deleted." The guards are in the Python code for exactly this reason.
 - **Short tasks only.** The turn limit is 3, and tool results are cut to 2000 characters before being sent to the model, so the model only sees the start of long files.
+- **Copies prompt examples.** With nothing to remember (for example right after `clear`), asking "what did I just ask you?" gets "You asked what 2+2 is", copied from an example in the system prompt. I tried three rewordings; each one either didn't help or broke another answer (one made the agent read `notes.txt` when you said "hi"), so I left the prompt as it is.
 - **Short memory.** Only the last 10 history entries are sent to the model, because it can only see about 4,000 tokens at once. In a long session it forgets older tasks. Type `clear` to start a new conversation.
 - **Memory.** On an 8 GB Mac, having two models loaded at once can make Ollama run out of memory and return an error. The agent reports the error instead of crashing; `ollama stop <model>` frees the memory.
 
