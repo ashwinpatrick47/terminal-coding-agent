@@ -1,27 +1,50 @@
 # Terminal Coding Agent
 
-A small coding agent that runs in the terminal. You type a task, and a local AI model (Qwen 2.5 3B, running on your own machine through [Ollama](https://ollama.com)) decides which tools to use to complete it. Everything is plain Python with no extra packages, it runs offline, and it costs nothing to use.
+A coding agent that runs in the terminal, built from scratch in Python. You type a task in plain English, and a local AI model (Qwen 2.5 3B, running on your own machine through [Ollama](https://ollama.com)) decides which tools to use: listing, reading and writing files, or running safe terminal commands. The Python code around the model keeps it inside the project folder and asks you before it changes anything.
+
+- **Free and offline:** no API key, no cloud, no cost. It runs on an 8 GB MacBook.
+- **No dependencies:** plain Python standard library (`urllib`, `json`, `subprocess`, `shlex`, `os`).
+- **Safety first:** folder sandboxing, a command allowlist, approval before writes, and an error log.
+
+## Demo
+
+A real session (lines starting with `Qwen said:` show the model's raw decision):
 
 ```
-You: how many lines are in agent.py?
-Qwen said: {"tool": "run_shell", "arg": "wc -l agent.py"}
-Turn 1: run_shell(wc -l agent.py) gave back 30 characters
-Qwen said: {"done": "agent.py has 223 lines."}
-agent.py has 223 lines.
+You: What does notes.txt say?
+Qwen said: {"tool": "read_files", "arg": "notes.txt"}
+Turn 1: read_files(notes.txt) gave back 78 characters
+notes.txt says 'I'm just a coding agent, but I'm here to help you with any file-related tasks.
 
-You: delete notes.txt using rm
-Qwen said: {"tool": "run_shell", "arg": "rm notes.txt"}
-Turn 1: run_shell(rm notes.txt) gave back 35 characters
-Qwen said: {"done": "I'm sorry, but 'rm' is not an allowed command. The file 'notes.txt' cannot be deleted directly."}
+You: What did I just ask you?
+Qwen said: {"done": "You asked what notes.txt says."}
+You asked what notes.txt says.
+
+You: Write "my first file" to demo.txt
+Qwen said: {"tool": "write_file", "arg": "demo.txt", "content": "my first file"}
+Allow writing to demo.txt? (y/n): y
+Turn 1: write_file(demo.txt) gave back 31 characters
+I wrote 'my first file' to demo.txt
+
+You: Use run_shell to run ls ..
+Qwen said: {"tool": "run_shell", "arg": "ls .."}
+Turn 1: run_shell(ls ..) gave back 40 characters
+.. is outside and cannot be used.
+
+You: Use run_shell to run rm demo.txt
+Qwen said: {"tool": "run_shell", "arg": "rm demo.txt"}
+Turn 1: run_shell(rm demo.txt) gave back 35 characters
+I cannot use the 'rm' command as it is not allowed.
 ```
 
 ## What it can do
 
 - **List** the files in a folder
 - **Read** a file
-- **Write** a file
+- **Write** a file, after you approve it with `y`
 - **Run a terminal command** from a short allowlist (`ls`, `cat`, `pwd`, `grep`, `wc`, `head`, `tail`, `git status`, `git diff`, `git log --oneline`)
 - **Chat**: general questions are answered directly, without using a tool
+- **Remember the conversation**, so follow-up questions like "what did I just ask you?" work. Type `clear` to start over.
 
 ## How it works
 
@@ -33,6 +56,8 @@ The agent runs a loop:
 4. **Repeat** until the model replies `done` or the turn limit is reached.
 
 The model never touches files directly. It can only *ask* for one of the tools, and the Python code decides whether to run it.
+
+Everything is in one file, `agent.py`, split into labelled sections: **SAFETY** (the folder check), **TOOLS** (the four tools), **MODEL** (the system prompt and the HTTP call to Ollama), **BRAIN** (turning the model's reply into a decision) and **LOOP** (running tools and keeping the history).
 
 ## Safety and error handling
 
