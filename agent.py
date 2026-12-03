@@ -77,6 +77,10 @@ def write_file(path, content):
         return f"ERROR: {path} is outside and cannot be modified."
     if os.path.basename(path) == "agent.py":
         return "ERROR: Cannot modify this code."
+    answer = input(f"Allow writing to {path}? (y/n)")
+    if answer != "y":
+        return "ERROR: the user said no to writing this file."
+
     
     try:
         with open(os.path.join(WORKSPACE, path), "w") as file:

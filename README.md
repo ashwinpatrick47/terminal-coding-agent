@@ -37,6 +37,7 @@ The model never touches files directly. It can only *ask* for one of the tools, 
 ## Safety and error handling
 
 - **Workspace guard:** every tool that takes a path (`list_files`, `read_files`, `write_file`, and the arguments to `run_shell`) refuses anything outside the project folder. Paths are resolved with `os.path.realpath` first, so tricks like `../file.txt` are blocked, and the check uses `WORKSPACE + os.sep` so a sibling folder such as `my_agent_evil/` doesn't count as "inside".
+- **Ask before writing:** before `write_file` changes anything, the agent asks `Allow writing to <file>? (y/n)`. Anything other than `y` cancels the write, and the model is told the user said no.
 - **Self-protection:** the agent cannot overwrite its own code (`agent.py`). I added this after the model overwrote it during testing.
 - **No content, no write:** if the model asks to write a file but leaves out the content, it gets an error instead of blanking the file.
 - **Errors are text, not crashes:** tools return `"ERROR: ..."` messages instead of raising exceptions, so the model can see what went wrong and try something else. This covers missing files, folders passed where a file is expected, unreadable binary files, unknown tool names, badly formatted model replies, and Ollama being down or returning an error.
