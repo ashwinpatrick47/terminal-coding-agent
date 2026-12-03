@@ -48,6 +48,8 @@ def run_shell(command):
 
 
 def list_files(path):
+    if not is_inside_workspace(path):
+        return f"ERROR: {path} is outside and cannot be listed."
     try:
         names = os.listdir(path)
         return "\n".join(names)
@@ -56,6 +58,8 @@ def list_files(path):
 
 
 def read_files(path):
+    if not is_inside_workspace(path):
+        return f"ERROR: {path} is outside and cannot be read."
     try:
         with open(path) as file:
             return file.read()

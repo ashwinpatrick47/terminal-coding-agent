@@ -65,7 +65,7 @@ The model never touches files directly. It can only *ask* for one of the tools, 
 
 - **Small model.** On my 10-task test, the 3B model got 8 right, compared with about half for the 1.5B model I started with (which looped, misread files, and wrote files nobody asked for). It still makes mistakes, and it states made-up "facts" confidently on general-knowledge questions, so don't trust those answers.
 - **Never trust what the model says it did.** With the 1.5B model, `rm` was blocked but the model still replied "The file has been deleted." The guards are in the Python code for exactly this reason.
-- **Only writes are guarded.** `read_files`, `list_files` and the read-only shell commands (like `cat`) are not limited to the project folder yet.
+- **Shell commands are not guarded yet.** `read_files`, `list_files` and `write_file` are limited to the project folder, but read-only shell commands (like `cat ../file`) can still look outside it.
 - **Short tasks only.** The turn limit is 3, and tool results are cut to 2000 characters before being sent to the model, so the model only sees the start of long files.
 - **Memory.** On an 8 GB Mac, having two models loaded at once can make Ollama run out of memory and return an error. The agent reports the error instead of crashing; `ollama stop <model>` frees the memory.
 
