@@ -134,7 +134,10 @@ def history_to_messages(history):
             messages.append({"role": "user", "content": text})
 
         elif msg['role'] == 'assistant':
-            choice = {"tool": msg["tool"], "arg": msg["arg"]}
+            if "done" in msg:
+                choice = {"done": msg["done"]}
+            else:
+                choice = {"tool": msg["tool"], "arg": msg["arg"]}
             text = json.dumps(choice)
             messages.append({"role": "assistant", "content": text})
 
@@ -195,14 +198,15 @@ def brain(history):
 # LOOP: ask the brain, run the tool, remember, repeat
 # ============================================================
 
-def run_agent(task, max_turns):
-    history = [{"role": "user", "content": task}]
+def run_agent(task, history, max_turns):
+    history.append({"role": "user", "content": task})
 
     for turn in range(1, max_turns + 1):
         decision = brain(history)
 
         if "done" in decision:
             print(decision["done"])
+            history.append({"role": "assistant", "done": decision["done"]})
             return
 
         name = decision["tool"]
@@ -226,11 +230,11 @@ def run_agent(task, max_turns):
 
     print(f"Stopped: hit the turn limit ({max_turns})")
 
-
+history = []
 while True:
     task = input("You: ")
     if (task.lower() == "quit" or task.lower() == "q"):
         break
     else:
-        run_agent(task, max_turns=3)
+        run_agent(task, history, max_turns=3)
 

@@ -27,7 +27,7 @@ Qwen said: {"done": "I'm sorry, but 'rm' is not an allowed command. The file 'no
 
 The agent runs a loop:
 
-1. **History:** every task starts a `history` list holding the user's request.
+1. **History:** one `history` list is created when the agent starts and kept for the whole session. Each new request is added to it, along with the agent's final answers, so the model remembers earlier tasks in the conversation.
 2. **Brain:** the history is converted into chat messages and sent to Qwen together with a system prompt that describes the tools. Qwen must reply with a single JSON object: either `{"tool": ..., "arg": ...}` to use a tool, or `{"done": ...}` to finish.
 3. **Act:** the loop runs the chosen tool and adds two entries to the history: what the model chose, and what the tool returned.
 4. **Repeat** until the model replies `done` or the turn limit is reached.
@@ -67,6 +67,7 @@ The model never touches files directly. It can only *ask* for one of the tools, 
 - **Small model.** On my 10-task test, the 3B model got 8 right, compared with about half for the 1.5B model I started with (which looped, misread files, and wrote files nobody asked for). It still makes mistakes, and it states made-up "facts" confidently on general-knowledge questions, so don't trust those answers.
 - **Never trust what the model says it did.** With the 1.5B model, `rm` was blocked but the model still replied "The file has been deleted." The guards are in the Python code for exactly this reason.
 - **Short tasks only.** The turn limit is 3, and tool results are cut to 2000 characters before being sent to the model, so the model only sees the start of long files.
+- **Long conversations.** The history keeps growing for the whole session and is never trimmed. The model only sees about 4,000 tokens at once, so after many tasks (especially file reads) it loses track of the oldest messages. Restart the agent to clear it.
 - **Memory.** On an 8 GB Mac, having two models loaded at once can make Ollama run out of memory and return an error. The agent reports the error instead of crashing; `ollama stop <model>` frees the memory.
 
 ## What I learned
