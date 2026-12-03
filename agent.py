@@ -226,6 +226,11 @@ def run_agent(task, history, max_turns):
 
         print(f"Turn {turn}: {name}({arg}) gave back {len(result)} characters")
 
+        if result.startswith("ERROR"):
+            with open(os.path.join(WORKSPACE, "errors.log"), "a") as file:
+                file.write(f"{name}({arg}) -> {result}\n")
+
+
     print(f"Stopped: hit the turn limit ({max_turns})")
 
 history = []
