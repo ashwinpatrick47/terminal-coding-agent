@@ -235,6 +235,9 @@ while True:
     task = input("You: ")
     if (task.lower() == "quit" or task.lower() == "q"):
         break
+    elif (task.lower() == "clear"):
+        history.clear()
+        print("Conversation cleared.")
     else:
         run_agent(task, history, max_turns=3)
 
