@@ -36,7 +36,7 @@ The model never touches files directly. It can only *ask* for one of the tools, 
 
 ## Safety and error handling
 
-- **Workspace guard:** `write_file` refuses any path outside the project folder. Paths are resolved with `os.path.realpath` first, so tricks like `../file.txt` are blocked, and the check uses `WORKSPACE + os.sep` so a sibling folder such as `my_agent_evil/` doesn't count as "inside".
+- **Workspace guard:** every tool that takes a path (`list_files`, `read_files`, `write_file`, and the arguments to `run_shell`) refuses anything outside the project folder. Paths are resolved with `os.path.realpath` first, so tricks like `../file.txt` are blocked, and the check uses `WORKSPACE + os.sep` so a sibling folder such as `my_agent_evil/` doesn't count as "inside".
 - **Self-protection:** the agent cannot overwrite its own code (`agent.py`). I added this after the model overwrote it during testing.
 - **No content, no write:** if the model asks to write a file but leaves out the content, it gets an error instead of blanking the file.
 - **Errors are text, not crashes:** tools return `"ERROR: ..."` messages instead of raising exceptions, so the model can see what went wrong and try something else. This covers missing files, folders passed where a file is expected, unreadable binary files, unknown tool names, badly formatted model replies, and Ollama being down or returning an error.
@@ -65,7 +65,6 @@ The model never touches files directly. It can only *ask* for one of the tools, 
 
 - **Small model.** On my 10-task test, the 3B model got 8 right, compared with about half for the 1.5B model I started with (which looped, misread files, and wrote files nobody asked for). It still makes mistakes, and it states made-up "facts" confidently on general-knowledge questions, so don't trust those answers.
 - **Never trust what the model says it did.** With the 1.5B model, `rm` was blocked but the model still replied "The file has been deleted." The guards are in the Python code for exactly this reason.
-- **Shell commands are not guarded yet.** `read_files`, `list_files` and `write_file` are limited to the project folder, but read-only shell commands (like `cat ../file`) can still look outside it.
 - **Short tasks only.** The turn limit is 3, and tool results are cut to 2000 characters before being sent to the model, so the model only sees the start of long files.
 - **Memory.** On an 8 GB Mac, having two models loaded at once can make Ollama run out of memory and return an error. The agent reports the error instead of crashing; `ollama stop <model>` frees the memory.
 

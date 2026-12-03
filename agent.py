@@ -37,6 +37,11 @@ def run_shell(command):
     elif parts[0] not in ALLOWED_COMMANDS:
         return f"ERROR: {parts[0]} is not an allowed command"
 
+    for part in parts[1:]:
+        if not is_inside_workspace(part):
+                return f"ERROR: {part} is outside and cannot be used."
+
+
     try:
        completed = subprocess.run(parts, cwd=WORKSPACE, capture_output=True, text=True, timeout=10)
     except subprocess.TimeoutExpired:
