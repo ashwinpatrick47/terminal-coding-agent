@@ -128,7 +128,7 @@ After you get the tool result, answer the user right away in "done", based only 
 def history_to_messages(history):
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
-    for msg in history:
+    for msg in history[-10:]:
         if msg['role'] == "user":
             text = msg["content"]
             messages.append({"role": "user", "content": text})
