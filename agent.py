@@ -39,8 +39,7 @@ def run_shell(command):
 
     for part in parts[1:]:
         if not is_inside_workspace(part):
-                return f"ERROR: {part} is outside and cannot be used."
-
+            return f"ERROR: {part} is outside and cannot be used."
 
     try:
        completed = subprocess.run(parts, cwd=WORKSPACE, capture_output=True, text=True, timeout=10)
@@ -77,7 +76,7 @@ def write_file(path, content):
         return f"ERROR: {path} is outside and cannot be modified."
     if os.path.basename(path) == "agent.py":
         return "ERROR: Cannot modify this code."
-    answer = input(f"Allow writing to {path}? (y/n)")
+    answer = input(f"Allow writing to {path}? (y/n): ")
     if answer != "y":
         return "ERROR: the user said no to writing this file."
 
@@ -213,11 +212,10 @@ def run_agent(task, history, max_turns):
         arg = decision["arg"]
 
         if name == "write_file":
-            if "content" in decision :
-
-                result = write_file(arg, decision.get("content", " "))
+            if "content" in decision:
+                result = write_file(arg, decision["content"])
             else:
-                result = "ERROR write_file needs content"
+                result = "ERROR: write_file needs content"
         elif name in TOOLS:
             result = TOOLS[name](arg)
         else:
